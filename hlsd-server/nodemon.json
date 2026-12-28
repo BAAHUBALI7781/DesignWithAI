@@ -1,0 +1,6 @@
+{
+  "watch": ["src", ".env"],
+  "ext": "js,json",
+  "exec": "node --env-file-if-exists=.env",
+  "delay": 200
+}

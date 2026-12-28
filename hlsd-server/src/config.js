@@ -1,0 +1,27 @@
+function required(key) {
+  const value = process.env[key];
+  if (!value) throw new Error(`Missing required env var ${key}`);
+  return value;
+}
+
+const nodeEnv = process.env.NODE_ENV ?? 'development';
+
+export const config = {
+  nodeEnv,
+  isProd: nodeEnv === 'production',
+  port: Number(process.env.PORT ?? 4000),
+  clientOrigins: (process.env.CLIENT_ORIGIN ?? 'http://localhost:5173')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean),
+  cookieName: 'sid',
+  sessionTtlMs: 7 * 24 * 60 * 60 * 1000,
+  maxVersionsPerDesign: 50,
+  db: {
+    host: process.env.DB_HOST ?? 'localhost',
+    port: Number(process.env.DB_PORT ?? 3306),
+    user: required('DB_USER'),
+    password: required('DB_PASSWORD'),
+    database: required('DB_NAME'),
+  },
+};
