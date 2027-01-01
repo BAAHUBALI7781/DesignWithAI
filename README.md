@@ -78,8 +78,30 @@ Set these in `hlsd-server/.env`.
 | `PORT` | `4000` | API port. If you change it, update the proxy in `hlsd-app/vite.config.js` |
 | `CLIENT_ORIGIN` | `http://localhost:5173` | Allowed web origins, comma separated |
 | `NODE_ENV` | `development` | Set to `production` when deploying |
+| `DB_SSL` | `false` | Set to `true` for databases that require TLS |
+| `TRUST_PROXY` | `0` | Number of reverse proxies in front of the server |
 | `GEMINI_API_KEY` | empty | Enables Ask AI |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Model used by Ask AI |
+
+## Deploy for free (Render and TiDB Cloud)
+
+1. Create a TiDB Cloud Starter database, and create a database named `designai` in its SQL editor.
+2. On Render, create a free **Web Service** from this repository, with the root directory left empty.
+   - Build command: `npm ci --include=dev --prefix hlsd-app && npm run build --prefix hlsd-app && npm ci --prefix hlsd-server`
+   - Start command: `npm run migrate --prefix hlsd-server && npm start --prefix hlsd-server`
+3. Add these environment variables:
+
+| Variable | Value |
+|---|---|
+| `NODE_VERSION` | `22` |
+| `NODE_ENV` | `production` |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` | From the TiDB **Connect** dialog |
+| `DB_NAME` | `designai` |
+| `DB_SSL` | `true` |
+| `TRUST_PROXY` | `1` |
+| `GEMINI_API_KEY` | Your key (optional) |
+
+On Render, the allowed web origin is picked up automatically. Set `CLIENT_ORIGIN` only if you add a custom domain.
 
 ## Using Ask AI
 

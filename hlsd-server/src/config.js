@@ -10,10 +10,11 @@ export const config = {
   nodeEnv,
   isProd: nodeEnv === 'production',
   port: Number(process.env.PORT ?? 4000),
-  clientOrigins: (process.env.CLIENT_ORIGIN ?? 'http://localhost:5173')
+  clientOrigins: (process.env.CLIENT_ORIGIN ?? process.env.RENDER_EXTERNAL_URL ?? 'http://localhost:5173')
     .split(',')
     .map((o) => o.trim())
     .filter(Boolean),
+  trustProxy: Number(process.env.TRUST_PROXY ?? 0),
   cookieName: 'sid',
   sessionTtlMs: 7 * 24 * 60 * 60 * 1000,
   maxVersionsPerDesign: 50,
@@ -27,5 +28,7 @@ export const config = {
     user: required('DB_USER'),
     password: required('DB_PASSWORD'),
     database: required('DB_NAME'),
+    // Hosted databases such as TiDB Cloud only accept encrypted connections.
+    ...(process.env.DB_SSL === 'true' && { ssl: { minVersion: 'TLSv1.2', rejectUnauthorized: true } }),
   },
 };
