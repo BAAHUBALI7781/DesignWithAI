@@ -4,6 +4,7 @@ import cors from 'cors';
 import { ZodError } from 'zod';
 import { config } from './config.js';
 import { checkOrigin } from './middleware/auth.js';
+import aiRouter from './routes/ai.js';
 import authRouter from './routes/auth.js';
 import designsRouter from './routes/designs.js';
 
@@ -18,6 +19,7 @@ app.use(checkOrigin);
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api/auth', authRouter);
 app.use('/api/designs', designsRouter);
+app.use('/api/ai', aiRouter);
 app.get('/', (req, res) => res.send('Server is up'));
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));

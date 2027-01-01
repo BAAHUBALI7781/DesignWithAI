@@ -17,6 +17,10 @@ export const config = {
   cookieName: 'sid',
   sessionTtlMs: 7 * 24 * 60 * 60 * 1000,
   maxVersionsPerDesign: 50,
+  gemini: {
+    apiKey: process.env.GEMINI_API_KEY ?? '',
+    model: process.env.GEMINI_MODEL ?? 'gemini-3.5-flash-lite',
+  },
   db: {
     host: process.env.DB_HOST ?? 'localhost',
     port: Number(process.env.DB_PORT ?? 3306),

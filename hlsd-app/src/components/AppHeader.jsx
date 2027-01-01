@@ -1,28 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../auth/authContext';
 import { navigate } from '../router';
+import { useTheme } from '../theme/themeContext';
+import Icon from './Icon';
 
 const STATUS = {
-  saving: { text: 'Saving…', color: '#9ca3af' },
-  saved: { text: 'Saved', color: '#9ca3af' },
-  error: { text: 'Save failed', color: '#f87171' },
-  conflict: { text: 'Out of sync — reload the page', color: '#f87171' },
+  saving: { text: 'Saving…' },
+  saved: { text: 'Saved' },
+  error: { text: 'Save failed', failed: true },
+  conflict: { text: 'Out of sync — reload the page', failed: true },
 };
 
-const menuItem = {
-  display: 'block',
-  width: '100%',
-  padding: '8px 14px',
-  textAlign: 'left',
-  background: 'transparent',
-  border: 'none',
-  color: '#111827',
-  fontSize: 14,
-  cursor: 'pointer',
-};
-
-export default function AppHeader({ title, saveStatus }) {
+export default function AppHeader({ title, saveStatus, onAskAi }) {
   const { user, logout } = useAuth();
+  const { theme, colors, toggle } = useTheme();
   const [open, setOpen] = useState(false);
   const menuRef = useRef(null);
 
@@ -43,27 +34,38 @@ export default function AppHeader({ title, saveStatus }) {
   }, [open]);
 
   const status = saveStatus ? STATUS[saveStatus] : null;
+  const nextTheme = theme === 'dark' ? 'light' : 'dark';
+
+  const menuItem = {
+    display: 'block',
+    width: '100%',
+    padding: '8px 14px',
+    textAlign: 'left',
+    color: colors.text,
+    fontSize: 13,
+    cursor: 'pointer',
+  };
 
   return (
     <header
       style={{
         position: 'relative',
         zIndex: 50,
-        height: 44,
+        height: 48,
         flexShrink: 0,
-        background: '#000',
-        color: '#fff',
-        borderBottom: '1px solid #1f1f1f',
+        background: colors.panel,
+        color: colors.text,
+        borderBottom: `1px solid ${colors.line}`,
         display: 'flex',
         alignItems: 'center',
-        padding: '0 20px',
-        fontSize: 15,
-        fontWeight: 600,
-        letterSpacing: 0.4,
-        gap: 12,
+        padding: '0 16px',
+        fontSize: 14,
+        letterSpacing: 0,
+        gap: 10,
       }}
     >
       <button
+        type="button"
         onClick={() => navigate('/designs')}
         style={{
           display: 'flex',
@@ -71,24 +73,34 @@ export default function AppHeader({ title, saveStatus }) {
           gap: 8,
           background: 'transparent',
           border: 'none',
-          color: '#fff',
-          fontSize: 15,
+          color: colors.text,
+          font: 'inherit',
           fontWeight: 600,
-          letterSpacing: 0.4,
           cursor: 'pointer',
           padding: 0,
         }}
       >
-        <span style={{ fontSize: 18 }}>🎨</span>
-        <span>DesignAI</span>
+        <span
+          style={{
+            width: 22,
+            height: 22,
+            borderRadius: 6,
+            background: colors.accent,
+            color: colors.onAccent,
+            display: 'grid',
+            placeItems: 'center',
+          }}
+        >
+          <Icon name="sparkle" size={13} />
+        </span>
+        DesignAI
       </button>
 
       {title && (
         <>
-          <span style={{ color: '#4b5563' }}>/</span>
+          <span style={{ color: colors.muted }}>/</span>
           <span
             style={{
-              fontWeight: 500,
               maxWidth: 360,
               overflow: 'hidden',
               textOverflow: 'ellipsis',
@@ -100,42 +112,77 @@ export default function AppHeader({ title, saveStatus }) {
         </>
       )}
       {status && (
-        <span style={{ fontSize: 12, fontWeight: 400, color: status.color }}>{status.text}</span>
+        <span style={{ fontSize: 12, color: status.failed ? colors.danger : colors.muted }}>
+          {status.text}
+        </span>
       )}
 
-      <div ref={menuRef} style={{ marginLeft: 'auto', position: 'relative' }}>
+      <button
+        type="button"
+        className="ui-ghost"
+        onClick={toggle}
+        title={`Switch to ${nextTheme} mode`}
+        aria-label={`Switch to ${nextTheme} mode`}
+        style={{
+          marginLeft: 'auto',
+          width: 30,
+          height: 30,
+          display: 'grid',
+          placeItems: 'center',
+          borderRadius: 6,
+          color: colors.text,
+          cursor: 'pointer',
+        }}
+      >
+        <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
+      </button>
+
+      {onAskAi && (
         <button
+          type="button"
+          onClick={onAskAi}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+            height: 30,
+            padding: '0 12px',
+            background: colors.accent,
+            color: colors.onAccent,
+            border: 'none',
+            borderRadius: 6,
+            font: 'inherit',
+            fontSize: 13,
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
+        >
+          <Icon name="sparkle" size={14} />
+          Ask AI
+        </button>
+      )}
+
+      <div ref={menuRef} style={{ position: 'relative' }}>
+        <button
+          type="button"
           onClick={() => setOpen((v) => !v)}
           aria-haspopup="menu"
           aria-expanded={open}
           title="Account"
           style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 6,
+            width: 28,
+            height: 28,
+            borderRadius: '50%',
             background: 'transparent',
-            border: 'none',
-            color: '#fff',
+            border: `1px solid ${colors.line}`,
+            color: colors.text,
+            fontSize: 12,
+            fontWeight: 600,
             cursor: 'pointer',
             padding: 0,
           }}
         >
-          <span
-            style={{
-              width: 28,
-              height: 28,
-              borderRadius: '50%',
-              background: '#4f46e5',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: 13,
-              fontWeight: 600,
-            }}
-          >
-            {user.user_name.charAt(0).toUpperCase()}
-          </span>
-          <span style={{ fontSize: 10 }}>▾</span>
+          {user.user_name.charAt(0).toUpperCase()}
         </button>
 
         {open && (
@@ -146,22 +193,22 @@ export default function AppHeader({ title, saveStatus }) {
               top: 36,
               right: 0,
               minWidth: 200,
-              background: '#fff',
-              color: '#111827',
-              border: '1px solid #e5e7eb',
+              background: colors.panel,
+              border: `1px solid ${colors.line}`,
               borderRadius: 8,
-              boxShadow: '0 8px 24px rgba(0,0,0,0.18)',
+              boxShadow: colors.shadow,
               padding: '6px 0',
-              letterSpacing: 0,
-              fontWeight: 400,
+              textAlign: 'left',
             }}
           >
-            <div style={{ padding: '8px 14px 10px', borderBottom: '1px solid #e5e7eb' }}>
-              <div style={{ fontSize: 14, fontWeight: 600, color: '#111827' }}>{user.user_name}</div>
-              <div style={{ fontSize: 12, color: '#6b7280' }}>{user.email}</div>
+            <div style={{ padding: '8px 14px 10px', borderBottom: `1px solid ${colors.line}` }}>
+              <div style={{ fontWeight: 600 }}>{user.user_name}</div>
+              <div style={{ fontSize: 12, color: colors.muted }}>{user.email}</div>
             </div>
             <button
+              type="button"
               role="menuitem"
+              className="ui-ghost"
               style={menuItem}
               onClick={() => {
                 setOpen(false);
@@ -171,8 +218,10 @@ export default function AppHeader({ title, saveStatus }) {
               My Designs
             </button>
             <button
+              type="button"
               role="menuitem"
-              style={{ ...menuItem, color: '#b91c1c' }}
+              className="ui-ghost"
+              style={{ ...menuItem, color: colors.danger }}
               onClick={() => {
                 setOpen(false);
                 logout();

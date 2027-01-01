@@ -2,26 +2,21 @@ import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { navigate } from '../router';
 import AppHeader from './AppHeader';
-
-const primaryBtn = {
-  padding: '8px 14px',
-  fontSize: 14,
-  fontWeight: 600,
-  color: '#fff',
-  background: '#111827',
-  border: 'none',
-  borderRadius: 6,
-  cursor: 'pointer',
-};
-
-const secondaryBtn = {
-  ...primaryBtn,
-  color: '#111827',
-  background: '#fff',
-  border: '1px solid #d1d5db',
-};
+import { useTheme } from '../theme/themeContext';
 
 export default function DesignsPage() {
+  const { colors } = useTheme();
+  const primaryBtn = {
+    padding: '8px 14px',
+    fontSize: 14,
+    fontWeight: 600,
+    color: colors.onAccent,
+    background: colors.accent,
+    border: `1px solid ${colors.accent}`,
+    borderRadius: 6,
+    cursor: 'pointer',
+  };
+  const secondaryBtn = { ...primaryBtn, color: colors.text, background: 'transparent', border: `1px solid ${colors.line}` };
   const [designs, setDesigns] = useState(null);
   const [loadError, setLoadError] = useState('');
   const [creating, setCreating] = useState(false);
@@ -54,11 +49,11 @@ export default function DesignsPage() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#f3f4f6' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: colors.canvas }}>
       <AppHeader />
       <main style={{ width: '100%', maxWidth: 960, margin: '0 auto', padding: 24, boxSizing: 'border-box' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600, letterSpacing: 0, color: '#111827' }}>
+          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600, letterSpacing: 0, color: colors.text }}>
             My Designs
           </h1>
           <button style={primaryBtn} onClick={() => setCreating(true)}>
@@ -66,18 +61,18 @@ export default function DesignsPage() {
           </button>
         </div>
 
-        {loadError && <div style={{ color: '#b91c1c', fontSize: 14 }}>{loadError}</div>}
-        {!designs && !loadError && <div style={{ color: '#6b7280', fontSize: 14 }}>Loading…</div>}
+        {loadError && <div style={{ color: colors.danger, fontSize: 14 }}>{loadError}</div>}
+        {!designs && !loadError && <div style={{ color: colors.muted, fontSize: 14 }}>Loading…</div>}
 
         {designs?.length === 0 && (
           <div
             style={{
               padding: 40,
               textAlign: 'center',
-              color: '#6b7280',
+              color: colors.muted,
               fontSize: 14,
-              background: '#fff',
-              border: '1px dashed #d1d5db',
+              background: colors.panel,
+              border: `1px dashed ${colors.line}`,
               borderRadius: 10,
             }}
           >
@@ -100,18 +95,18 @@ export default function DesignsPage() {
                 style={{
                   textAlign: 'left',
                   padding: 16,
-                  background: '#fff',
-                  border: '1px solid #e5e7eb',
+                  background: colors.panel,
+                  border: `1px solid ${colors.line}`,
                   borderRadius: 10,
                   cursor: 'pointer',
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
+                  boxShadow: colors.shadow,
                 }}
               >
                 <div
                   style={{
                     fontSize: 15,
                     fontWeight: 600,
-                    color: '#111827',
+                    color: colors.text,
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     whiteSpace: 'nowrap',
@@ -119,7 +114,7 @@ export default function DesignsPage() {
                 >
                   {d.name}
                 </div>
-                <div style={{ fontSize: 12, color: '#6b7280', marginTop: 6 }}>
+                <div style={{ fontSize: 12, color: colors.muted, marginTop: 6 }}>
                   Updated {new Date(d.updated_at).toLocaleString()}
                 </div>
               </button>
@@ -144,9 +139,9 @@ export default function DesignsPage() {
           <form
             onSubmit={createDesign}
             onMouseDown={(e) => e.stopPropagation()}
-            style={{ width: 360, maxWidth: '90%', background: '#fff', borderRadius: 10, padding: 22 }}
+            style={{ width: 360, maxWidth: '90%', background: colors.panel, borderRadius: 10, padding: 22 }}
           >
-            <div style={{ fontSize: 16, fontWeight: 600, color: '#111827', marginBottom: 12 }}>New design</div>
+            <div style={{ fontSize: 16, fontWeight: 600, color: colors.text, marginBottom: 12 }}>New design</div>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -159,13 +154,13 @@ export default function DesignsPage() {
                 boxSizing: 'border-box',
                 padding: '9px 11px',
                 fontSize: 14,
-                border: '1px solid #d1d5db',
+                border: `1px solid ${colors.line}`,
                 borderRadius: 6,
-                background: '#fff',
-                color: '#111827',
+                background: colors.panel,
+                color: colors.text,
               }}
             />
-            {createError && <div style={{ color: '#b91c1c', fontSize: 13, marginTop: 8 }}>{createError}</div>}
+            {createError && <div style={{ color: colors.danger, fontSize: 13, marginTop: 8 }}>{createError}</div>}
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
               <button type="button" style={secondaryBtn} disabled={busy} onClick={() => setCreating(false)}>
                 Cancel

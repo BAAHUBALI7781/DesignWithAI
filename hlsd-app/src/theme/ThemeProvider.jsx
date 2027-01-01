@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { PALETTE, ThemeContext } from './themeContext';
 
 const STORAGE_KEY = 'hlsd-theme';
@@ -20,6 +20,13 @@ export default function ThemeProvider({ children }) {
     } catch {
       // storage unavailable (private mode) — preference just won't persist
     }
+  }, [theme]);
+
+  // Exposed as CSS variables for hover states and React Flow overrides in index.css.
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.style.colorScheme = theme;
+    Object.entries(PALETTE[theme]).forEach(([key, val]) => root.style.setProperty(`--ui-${key}`, val));
   }, [theme]);
 
   const value = useMemo(

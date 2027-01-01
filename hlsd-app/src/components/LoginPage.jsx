@@ -1,20 +1,21 @@
 import { useState } from 'react';
 import { useAuth } from '../auth/authContext';
-
-const input = {
-  width: '100%',
-  boxSizing: 'border-box',
-  padding: '9px 11px',
-  fontSize: 14,
-  border: '1px solid #d1d5db',
-  borderRadius: 6,
-  background: '#fff',
-  color: '#111827',
-};
-
-const label = { display: 'block', fontSize: 13, fontWeight: 500, color: '#374151', marginBottom: 4 };
+import { useTheme } from '../theme/themeContext';
+import Icon from './Icon';
 
 export default function LoginPage() {
+  const { colors } = useTheme();
+  const input = {
+    width: '100%',
+    boxSizing: 'border-box',
+    padding: '9px 11px',
+    fontSize: 14,
+    border: `1px solid ${colors.line}`,
+    borderRadius: 6,
+    background: colors.canvas,
+    color: colors.text,
+  };
+  const label = { display: 'block', fontSize: 13, fontWeight: 500, color: colors.text, marginBottom: 4 };
   const { login, register } = useAuth();
   const [mode, setMode] = useState('login');
   const [form, setForm] = useState({ email: '', user_name: '', password: '' });
@@ -47,7 +48,7 @@ export default function LoginPage() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: '#f3f4f6',
+        background: colors.canvas,
         padding: 16,
         boxSizing: 'border-box',
       }}
@@ -57,15 +58,17 @@ export default function LoginPage() {
         style={{
           width: 360,
           maxWidth: '100%',
-          background: '#fff',
-          border: '1px solid #e5e7eb',
+          background: colors.panel,
+          border: `1px solid ${colors.line}`,
           borderRadius: 10,
-          boxShadow: '0 4px 16px rgba(0,0,0,0.08)',
+          boxShadow: colors.shadow,
           padding: 28,
           boxSizing: 'border-box',
         }}
       >
-        <div style={{ fontSize: 28, textAlign: 'center' }}>🎨</div>
+        <div style={{ textAlign: 'center' }}>
+          <Icon name="sparkle" size={28} color={colors.accent} />
+        </div>
         <h1
           style={{
             margin: '4px 0 20px',
@@ -73,7 +76,7 @@ export default function LoginPage() {
             fontSize: 20,
             fontWeight: 600,
             letterSpacing: 0,
-            color: '#111827',
+            color: colors.text,
           }}
         >
           {isRegister ? 'Create your account' : 'Sign in to DesignAI'}
@@ -120,12 +123,12 @@ export default function LoginPage() {
             required
           />
           {isRegister && (
-            <div style={{ fontSize: 12, color: '#6b7280', marginTop: 4 }}>At least 8 characters</div>
+            <div style={{ fontSize: 12, color: colors.muted, marginTop: 4 }}>At least 8 characters</div>
           )}
         </div>
 
         {error && (
-          <div role="alert" style={{ color: '#b91c1c', fontSize: 13, marginBottom: 12 }}>
+          <div role="alert" style={{ color: colors.danger, fontSize: 13, marginBottom: 12 }}>
             {error}
           </div>
         )}
@@ -138,8 +141,9 @@ export default function LoginPage() {
             padding: '10px 0',
             fontSize: 14,
             fontWeight: 600,
-            color: '#fff',
-            background: busy ? '#6b7280' : '#111827',
+            color: colors.onAccent,
+            background: colors.accent,
+            opacity: busy ? 0.6 : 1,
             border: 'none',
             borderRadius: 6,
             cursor: busy ? 'default' : 'pointer',
@@ -148,7 +152,7 @@ export default function LoginPage() {
           {busy ? 'Please wait…' : isRegister ? 'Create account' : 'Sign in'}
         </button>
 
-        <div style={{ marginTop: 16, textAlign: 'center', fontSize: 13, color: '#6b7280' }}>
+        <div style={{ marginTop: 16, textAlign: 'center', fontSize: 13, color: colors.muted }}>
           {isRegister ? 'Already have an account? ' : "Don't have an account? "}
           <button
             type="button"
@@ -160,7 +164,7 @@ export default function LoginPage() {
               background: 'none',
               border: 'none',
               padding: 0,
-              color: '#4f46e5',
+              color: colors.accent,
               cursor: 'pointer',
               fontSize: 13,
             }}

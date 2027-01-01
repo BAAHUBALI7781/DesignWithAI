@@ -1,22 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Handle, Position, NodeResizer, useReactFlow } from '@xyflow/react';
-import { nodeColors, useTheme } from '../../theme/themeContext';
-
-const SHAPES = {
-  client:      { icon: '👤', color: '#e0f2fe', border: '#0284c7' },
-  server:      { icon: '🖥️', color: '#dcfce7', border: '#16a34a' },
-  database:    { icon: '🗄️', color: '#fef3c7', border: '#d97706' },
-  loadbalancer:{ icon: '⚖️', color: '#ede9fe', border: '#7c3aed' },
-  cache:       { icon: '⚡', color: '#fee2e2', border: '#dc2626' },
-  queue:       { icon: '📬', color: '#ffe4e6', border: '#e11d48' },
-  apigateway:  { icon: '🚪', color: '#e0e7ff', border: '#4f46e5' },
-  cdn:         { icon: '🌐', color: '#ccfbf1', border: '#0d9488' },
-};
+import { useTheme } from '../../theme/themeContext';
+import Icon from '../Icon';
+import { SHAPES } from './shapes';
 
 export default function ShapeNode({ id, data, selected }) {
-  const shape = SHAPES[data.shape] ?? SHAPES.server;
-  const { theme } = useTheme();
-  const c = nodeColors(shape, theme);
+  const kind = SHAPES[data.shape] ? data.shape : 'server';
+  const { theme, colors } = useTheme();
   const { updateNodeData } = useReactFlow();
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(data.label);
@@ -57,8 +47,8 @@ export default function ShapeNode({ id, data, selected }) {
         setIsEditing(true);
       }}
       style={{
-        background: c.background,
-        border: `2px solid ${c.border}`,
+        background: colors.panel,
+        border: `1px solid ${selected ? colors.accent : colors.line}`,
         borderRadius: 8,
         padding: '10px 14px',
         width: '100%',
@@ -68,8 +58,8 @@ export default function ShapeNode({ id, data, selected }) {
         boxSizing: 'border-box',
         fontSize: 13,
         fontWeight: 500,
-        color: c.text,
-        boxShadow: '0 2px 4px rgba(0,0,0,0.08)',
+        color: colors.text,
+        boxShadow: colors.shadow,
         display: 'flex',
         alignItems: 'center',
         gap: 8,
@@ -79,14 +69,14 @@ export default function ShapeNode({ id, data, selected }) {
         isVisible={selected}
         minWidth={100}
         minHeight={40}
-        lineStyle={{ borderColor: shape.border }}
-        handleStyle={{ background: shape.border, width: 8, height: 8, borderRadius: 2 }}
+        lineStyle={{ borderColor: colors.accent }}
+        handleStyle={{ background: colors.accent, width: 8, height: 8, borderRadius: 2 }}
       />
       <Handle type="source" position={Position.Left}   id="left" />
       <Handle type="source" position={Position.Right}  id="right" />
       <Handle type="source" position={Position.Top}    id="top" />
       <Handle type="source" position={Position.Bottom} id="bottom" />
-      <span style={{ fontSize: 18, flexShrink: 0 }}>{shape.icon}</span>
+      <Icon name={kind} size={18} color={SHAPES[kind][theme]} />
       {isEditing ? (
         <input
           ref={inputRef}
@@ -122,5 +112,3 @@ export default function ShapeNode({ id, data, selected }) {
     </div>
   );
 }
-
-export { SHAPES };

@@ -14,9 +14,10 @@ import {
 import '@xyflow/react/dist/style.css';
 
 import { api } from '../api';
-import ThemeProvider from '../theme/ThemeProvider';
+import { describeBoard } from '../describeBoard';
 import { useTheme } from '../theme/themeContext';
 import AppHeader from './AppHeader';
+import AskAiPanel from './AskAiPanel';
 import Sidebar from './Sidebar';
 import Toolbar from './Toolbar';
 import ShapeNode from './nodes/ShapeNode';
@@ -95,6 +96,7 @@ function Canvas({ design }) {
   const [edges, setEdges, onEdgesChange] = useEdgesState(initial.edges);
   const [arrowMode, setArrowMode] = useState('right');
   const [toolMode, setToolMode] = useState('pan');
+  const [aiOpen, setAiOpen] = useState(false);
   const { screenToFlowPosition, toObject } = useReactFlow();
   const { theme, colors } = useTheme();
 
@@ -108,6 +110,7 @@ function Canvas({ design }) {
     const onKeyDown = (e) => {
       if (!(e.metaKey || e.ctrlKey)) return;
       if (isEditable(document.activeElement)) return;
+      if (window.getSelection()?.toString()) return;
 
       const key = e.key.toLowerCase();
 
@@ -293,16 +296,22 @@ function Canvas({ design }) {
         height: '100vh',
       }}
     >
-      <AppHeader title={design.name} saveStatus={saveStatus} />
+      <AppHeader
+        title={design.name}
+        saveStatus={saveStatus}
+        onAskAi={() => setAiOpen((v) => !v)}
+      />
       <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
       <Sidebar onAddNode={addNodeAtCenter} />
       <div
         ref={wrapperRef}
         style={{
           flex: 1,
+          minWidth: 0,
           height: '100%',
           position: 'relative',
           '--xy-edge-stroke-default': colors.edge,
+          '--xy-edge-stroke-selected-default': colors.accent,
         }}
       >
         <Toolbar
@@ -332,21 +341,27 @@ function Canvas({ design }) {
           selectNodesOnDrag={false}
           {...viewportProps}
         >
-          <Background gap={20} size={1} />
+          <Background gap={22} size={1.5} color={colors.dot} />
           <Controls />
           <MiniMap pannable zoomable />
         </ReactFlow>
       </div>
+      <AskAiPanel
+        open={aiOpen}
+        onClose={() => setAiOpen(false)}
+        getBoard={() => describeBoard(nodes, edges)}
+      />
       </div>
     </div>
   );
 }
 
 function Message({ children }) {
+  const { colors } = useTheme();
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
       <AppHeader />
-      <div style={{ padding: 24, fontSize: 14, color: '#6b7280' }}>{children}</div>
+      <div style={{ padding: 24, fontSize: 14, color: colors.muted }}>{children}</div>
     </div>
   );
 }
@@ -379,10 +394,8 @@ export default function Whiteboard({ designId }) {
   if (state.status === 'error') return <Message>{state.message}</Message>;
 
   return (
-    <ThemeProvider>
-      <ReactFlowProvider>
-        <Canvas design={state.design} />
-      </ReactFlowProvider>
-    </ThemeProvider>
+    <ReactFlowProvider>
+      <Canvas design={state.design} />
+    </ReactFlowProvider>
   );
 }

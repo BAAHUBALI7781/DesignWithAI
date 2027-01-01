@@ -1,62 +1,64 @@
 import { useTheme } from '../theme/themeContext';
+import Icon from './Icon';
+
+const TOOLS = [
+  { id: 'pan', label: 'Pan: drag empty canvas to move' },
+  { id: 'select', label: 'Select: drag empty canvas to select' },
+];
+
+const ARROWS = [
+  { id: 'left', label: 'Arrow pointing back' },
+  { id: 'both', label: 'Arrow both ways' },
+  { id: 'right', label: 'Arrow pointing forward' },
+];
 
 export default function Toolbar({ arrowMode, onArrowMode, toolMode, onToolMode }) {
-  const { theme, colors, toggle } = useTheme();
+  const { colors } = useTheme();
 
-  const btn = (active) => ({
-    padding: '6px 10px',
-    fontSize: 14,
-    lineHeight: 1,
-    border: `1px solid ${colors.btnBorder}`,
-    background: active ? colors.activeBg : colors.btnBg,
-    color: active ? colors.activeText : colors.text,
-    cursor: 'pointer',
-    borderRadius: 6,
-  });
-
-  const group = {
-    display: 'flex',
-    gap: 4,
-    padding: 4,
-    background: colors.groupBg,
-    border: `1px solid ${colors.groupBorder}`,
-    borderRadius: 8,
-    boxShadow: '0 2px 6px rgba(0,0,0,0.08)',
-  };
-
-  const nextTheme = theme === 'dark' ? 'light' : 'dark';
+  const button = ({ id, label }, active, onClick) => (
+    <button
+      key={id}
+      type="button"
+      className="ui-ghost"
+      title={label}
+      aria-label={label}
+      aria-pressed={active}
+      onClick={() => onClick(id)}
+      style={{
+        width: 34,
+        height: 32,
+        display: 'grid',
+        placeItems: 'center',
+        borderRadius: 6,
+        cursor: 'pointer',
+        color: active ? colors.accent : colors.text,
+        ...(active && { background: colors.hover }),
+      }}
+    >
+      <Icon name={id} />
+    </button>
+  );
 
   return (
     <div
       style={{
         position: 'absolute',
-        top: 12,
+        bottom: 16,
         left: '50%',
         transform: 'translateX(-50%)',
         zIndex: 5,
         display: 'flex',
-        gap: 8,
+        gap: 4,
+        padding: 5,
+        background: colors.panel,
+        border: `1px solid ${colors.line}`,
+        borderRadius: 10,
+        boxShadow: colors.shadow,
       }}
     >
-      <div style={group} title="Arrow direction (applies to new edges and any selected edge)">
-        <button style={btn(arrowMode === 'left')}  onClick={() => onArrowMode('left')}>←</button>
-        <button style={btn(arrowMode === 'both')}  onClick={() => onArrowMode('both')}>↔</button>
-        <button style={btn(arrowMode === 'right')} onClick={() => onArrowMode('right')}>→</button>
-      </div>
-      <div style={group} title="Left-drag behavior on empty canvas">
-        <button style={btn(toolMode === 'pan')}    onClick={() => onToolMode('pan')}>✋ Pan</button>
-        <button style={btn(toolMode === 'select')} onClick={() => onToolMode('select')}>▭ Select</button>
-      </div>
-      <div style={group}>
-        <button
-          style={btn(false)}
-          onClick={toggle}
-          title={`Switch to ${nextTheme} mode`}
-          aria-label={`Switch to ${nextTheme} mode`}
-        >
-          {theme === 'dark' ? '☀️ Light' : '🌙 Dark'}
-        </button>
-      </div>
+      {TOOLS.map((t) => button(t, toolMode === t.id, onToolMode))}
+      <span style={{ width: 1, margin: 4, background: colors.line }} />
+      {ARROWS.map((a) => button(a, arrowMode === a.id, onArrowMode))}
     </div>
   );
 }

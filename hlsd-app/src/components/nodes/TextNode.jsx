@@ -8,8 +8,8 @@ export default function TextNode({ id, data, selected }) {
   return (
     <div
       style={{
-        background: colors.noteBg,
-        border: `1px solid ${colors.noteBorder}`,
+        background: colors.panel,
+        border: `1px solid ${selected ? colors.accent : colors.line}`,
         borderRadius: 6,
         width: '100%',
         height: '100%',
@@ -27,7 +27,7 @@ export default function TextNode({ id, data, selected }) {
         minHeight={40}
         lineStyle={{ borderColor: colors.noteOutline, borderStyle: 'dashed' }}
         handleStyle={{
-          background: colors.noteHandle,
+          background: colors.panel,
           border: `1px solid ${colors.noteOutline}`,
           width: 8,
           height: 8,
@@ -46,7 +46,7 @@ export default function TextNode({ id, data, selected }) {
           alignItems: 'center',
           justifyContent: 'center',
           fontSize: 10,
-          color: selected ? colors.noteMuted : 'transparent',
+          color: selected ? colors.muted : 'transparent',
           userSelect: 'none',
           letterSpacing: 2,
         }}
@@ -69,8 +69,8 @@ export default function TextNode({ id, data, selected }) {
           fontSize: 13,
           lineHeight: 1.5,
           fontFamily: 'ui-monospace, SFMono-Regular, Consolas, monospace',
-          color: colors.noteText,
-          caretColor: colors.noteText,
+          color: colors.text,
+          caretColor: colors.text,
           minHeight: 0,
         }}
       />

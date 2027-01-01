@@ -104,3 +104,48 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+body {
+  background: var(--ui-canvas);
+}
+
+.ui-ghost {
+  background: transparent;
+  border: none;
+  font-family: inherit;
+  text-align: left;
+}
+.ui-ghost:hover {
+  background: var(--ui-hover);
+}
+
+.react-flow {
+  --xy-controls-button-background-color: var(--ui-panel);
+  --xy-controls-button-background-color-hover: var(--ui-hover);
+  --xy-controls-button-color: var(--ui-text);
+  --xy-controls-button-color-hover: var(--ui-text);
+  --xy-controls-button-border-color: var(--ui-line);
+  --xy-minimap-background-color: var(--ui-panel);
+  --xy-minimap-mask-background-color: color-mix(in srgb, var(--ui-canvas) 70%, transparent);
+  --xy-minimap-node-background-color: var(--ui-line);
+  --xy-handle-background-color: var(--ui-accent);
+  --xy-handle-border-color: var(--ui-panel);
+}
+.react-flow__controls,
+.react-flow__minimap {
+  border: 1px solid var(--ui-line);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: var(--ui-shadow);
+}
+
+/* Connection dots appear only on hover; opacity keeps them clickable. */
+.react-flow__node .react-flow__handle {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.react-flow__node:hover .react-flow__handle,
+.react-flow__node .react-flow__handle.connectingfrom,
+.react-flow__node .react-flow__handle.connectingto {
+  opacity: 1;
+}

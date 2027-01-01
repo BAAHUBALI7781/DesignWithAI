@@ -1,88 +1,101 @@
-import { SHAPES } from './nodes/ShapeNode';
-import { nodeColors, useTheme } from '../theme/themeContext';
+import { useTheme } from '../theme/themeContext';
+import Icon from './Icon';
 
-const TEXT_STYLE = { icon: '📝', color: '#fef3c7', border: '#f59e0b' };
-
-const PALETTE = [
-  { nodeType: 'text',  key: 'text',        label: 'Text / Note' },
-  { nodeType: 'shape', shape: 'client',       label: 'Client' },
-  { nodeType: 'shape', shape: 'apigateway',   label: 'API Gateway' },
-  { nodeType: 'shape', shape: 'loadbalancer', label: 'Load Balancer' },
-  { nodeType: 'shape', shape: 'server',       label: 'Server' },
-  { nodeType: 'shape', shape: 'cache',        label: 'Cache' },
-  { nodeType: 'shape', shape: 'database',     label: 'Database' },
-  { nodeType: 'shape', shape: 'queue',        label: 'Message Queue' },
-  { nodeType: 'shape', shape: 'cdn',          label: 'CDN' },
+const GROUPS = [
+  {
+    title: 'Traffic',
+    items: [
+      { shape: 'client', label: 'Client' },
+      { shape: 'cdn', label: 'CDN' },
+      { shape: 'apigateway', label: 'API Gateway' },
+      { shape: 'loadbalancer', label: 'Load Balancer' },
+    ],
+  },
+  {
+    title: 'Compute',
+    items: [
+      { shape: 'server', label: 'Server' },
+      { shape: 'queue', label: 'Message Queue' },
+    ],
+  },
+  {
+    title: 'Data',
+    items: [
+      { shape: 'cache', label: 'Cache' },
+      { shape: 'database', label: 'Database' },
+    ],
+  },
+  { title: 'Annotate', items: [{ nodeType: 'text', label: 'Text / Note' }] },
 ];
 
-function styleFor(item) {
-  return item.nodeType === 'text' ? TEXT_STYLE : SHAPES[item.shape];
-}
-
-function payloadFor(item) {
-  return { nodeType: item.nodeType, shape: item.shape, label: item.label };
+function payloadFor({ nodeType = 'shape', shape, label }) {
+  return { nodeType, shape, label };
 }
 
 export default function Sidebar({ onAddNode }) {
-  const { theme, colors } = useTheme();
+  const { colors } = useTheme();
   const onDragStart = (event, item) => {
-    event.dataTransfer.setData(
-      'application/hlsd-node',
-      JSON.stringify(payloadFor(item))
-    );
+    event.dataTransfer.setData('application/hlsd-node', JSON.stringify(payloadFor(item)));
     event.dataTransfer.effectAllowed = 'move';
   };
 
   return (
     <aside
+      aria-label="Components"
       style={{
-        width: 220,
-        padding: 16,
-        borderRight: `1px solid ${colors.panelBorder}`,
+        width: 212,
+        flexShrink: 0,
+        boxSizing: 'border-box',
+        padding: '8px 10px',
+        borderRight: `1px solid ${colors.line}`,
         background: colors.panel,
         overflowY: 'auto',
+        textAlign: 'left',
       }}
     >
-      <h3 style={{ margin: '0 0 4px', fontSize: 13, fontWeight: 600, color: colors.text }}>
-        Components
-      </h3>
-      <p style={{ margin: '0 0 12px', fontSize: 11, color: colors.muted }}>
-        Click or drag onto the canvas
-      </p>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        {PALETTE.map((item) => {
-          const s = styleFor(item);
-          const c = nodeColors(s, theme);
-          return (
+      {GROUPS.map((group) => (
+        <div key={group.title}>
+          <h3
+            style={{
+              margin: '12px 8px 4px',
+              fontSize: 11,
+              fontWeight: 600,
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
+              color: colors.muted,
+            }}
+          >
+            {group.title}
+          </h3>
+          {group.items.map((item) => (
             <button
-              key={item.key ?? item.shape}
+              key={item.label}
               type="button"
+              className="ui-ghost"
+              title="Click or drag onto the canvas"
               draggable
               onDragStart={(e) => onDragStart(e, item)}
               onClick={() => onAddNode?.(payloadFor(item))}
               style={{
-                background: c.background,
-                border: `1px solid ${c.border}`,
-                borderRadius: 6,
-                padding: '6px 10px',
-                fontSize: 12,
-                fontFamily: 'inherit',
-                lineHeight: 1.3,
-                cursor: 'grab',
-                userSelect: 'none',
+                width: '100%',
+                height: 32,
                 display: 'flex',
                 alignItems: 'center',
-                gap: 8,
-                color: c.text,
-                textAlign: 'left',
+                gap: 10,
+                padding: '0 8px',
+                borderRadius: 6,
+                fontSize: 13,
+                color: colors.text,
+                cursor: 'grab',
+                userSelect: 'none',
               }}
             >
-              <span style={{ fontSize: 16 }}>{s.icon}</span>
+              <Icon name={item.shape ?? 'note'} />
               {item.label}
             </button>
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      ))}
     </aside>
   );
 }
