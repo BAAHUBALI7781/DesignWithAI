@@ -93,12 +93,26 @@ export default function AskAiPanel({ open, onClose, getBoard }) {
 
       <div style={{ flex: 1, overflowY: 'auto', padding: 12 }}>
         {!messages.length && <p style={{ opacity: 0.6 }}>Ask a system design question, or ask for improvements to your board. Your board is sent with each question.</p>}
-        {messages.map((m, i) => (
-          <div key={i} style={{ marginBottom: 12, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
-            <div style={{ fontWeight: 600, opacity: 0.6 }}>{m.role === 'user' ? 'You' : 'AI'}</div>
-            {m.text}
-          </div>
-        ))}
+        {messages.map((m, i) => {
+          const tone = m.role === 'user' ? colors.accent : colors.ai;
+          return (
+            <div
+              key={i}
+              style={{
+                marginBottom: 12,
+                padding: '8px 10px',
+                background: `${tone}1f`,
+                borderLeft: `3px solid ${tone}`,
+                borderRadius: 6,
+                whiteSpace: 'pre-wrap',
+                overflowWrap: 'anywhere',
+              }}
+            >
+              <div style={{ fontWeight: 700, color: tone }}>{m.role === 'user' ? 'You' : 'AI'}</div>
+              {m.text}
+            </div>
+          );
+        })}
         {busy && <p style={{ opacity: 0.6 }}>Thinking…</p>}
         {error && <p style={{ color: colors.danger }}>{error}</p>}
         <div ref={endRef} />
